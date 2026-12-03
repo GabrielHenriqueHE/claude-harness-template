@@ -1,0 +1,51 @@
+schema_version: "1.0"
+
+extension:
+  id: harness
+  name: "Claude Harness"
+  version: "0.1.0"
+  description: "Integra o fluxo SDD com o harness: detecção de stack antes do plan, quality gates e checkpoint de memória após tasks/implement"
+  author: GabrielHenriqueHE
+  license: MIT
+
+requires:
+  speckit_version: ">=1.4.0"
+  tools:
+    - name: python3
+      required: true
+
+provides:
+  commands:
+    - name: speckit.harness.detect
+      file: commands/speckit.harness.detect.md
+      description: "Diagnóstico de stack e ferramentas de teste para embasar o plan"
+    - name: speckit.harness.gates
+      file: commands/speckit.harness.gates.md
+      description: "Quality gates completos ao fim de uma phase + review e checkpoint"
+    - name: speckit.harness.checkpoint
+      file: commands/speckit.harness.checkpoint.md
+      description: "Atualiza a memória do projeto (progress.md)"
+
+hooks:
+  before_plan:
+    command: speckit.harness.detect
+    optional: false
+    description: "Detectar stack e ferramentas de teste reais antes de planejar"
+  after_plan:
+    command: speckit.harness.checkpoint
+    optional: true
+    prompt: "Pedir revisão do architect e salvar checkpoint do plan?"
+    description: "Revisão do plan pelo architect + checkpoint"
+  after_tasks:
+    command: speckit.harness.checkpoint
+    optional: false
+    description: "Registrar phases e próximo passo no progress.md"
+  after_implement:
+    command: speckit.harness.gates
+    optional: false
+    description: "Quality gates full, review independente e checkpoint ao fim da phase"
+
+tags:
+  - "quality"
+  - "testing"
+  - "memory"

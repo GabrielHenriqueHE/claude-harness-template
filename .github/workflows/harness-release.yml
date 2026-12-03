@@ -1,0 +1,31 @@
+# Só do repo template: publica o release a partir de uma tag criada localmente.
+name: harness-release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: endsWith(github.repository, '/claude-harness-template')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest==9.2.0
+      - run: python -m pytest .harness/tests -q
+      - name: Tag anotada e commit na main
+        run: |
+          # o checkout troca a tag anotada por uma leve; busca a original
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME" main:refs/remotes/origin/main
+          git merge-base --is-ancestor HEAD origin/main
+      - run: python .harness/release.py check --tag "$GITHUB_REF_NAME"
+      - run: |
+          python .harness/release.py notes > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
