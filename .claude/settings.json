@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Bash(python3 .harness/scripts/*)",
+      "Bash(.specify/scripts/bash/*)",
+      "Bash(uv run pytest *)",
+      "Bash(uv run mutmut *)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run lint-imports *)",
+      "Bash(uv sync *)",
+      "Bash(uv lock *)",
+      "Bash(poetry run pytest *)",
+      "Bash(python3 -m pytest *)",
+      "Bash(pytest *)",
+      "Bash(mvn test *)",
+      "Bash(mvn verify *)",
+      "Bash(mvn compile *)",
+      "Bash(mvn -B -q test *)",
+      "Bash(mvn -B -q verify *)",
+      "Bash(mvn -B -q test-compile *)",
+      "Bash(mvn -B -q pmd:check *)",
+      "Bash(./mvnw test *)",
+      "Bash(./mvnw verify *)",
+      "Bash(./mvnw compile *)",
+      "Bash(./mvnw -B -q test *)",
+      "Bash(./mvnw -B -q verify *)",
+      "Bash(./mvnw -B -q test-compile *)",
+      "Bash(./mvnw -B -q pmd:check *)",
+      "Bash(./gradlew test *)",
+      "Bash(./gradlew integrationTest *)",
+      "Bash(npm test *)",
+      "Bash(npx vitest *)",
+      "Bash(npx jest *)",
+      "Bash(npx playwright test *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git stash *)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(pip install *)",
+      "Bash(poetry add *)",
+      "Bash(poetry remove *)",
+      "Bash(npm install *)",
+      "Bash(pnpm add *)",
+      "Bash(yarn add *)",
+      "Bash(docker *)",
+      "Edit(/pyproject.toml)",
+      "Edit(/**/pyproject.toml)",
+      "Edit(/requirements*.txt)",
+      "Edit(/pom.xml)",
+      "Edit(/**/pom.xml)",
+      "Edit(/build.gradle*)",
+      "Edit(/**/build.gradle*)",
+      "Edit(/package.json)",
+      "Edit(/**/db/migration/**)",
+      "Edit(/**/migrations/**)",
+      "Edit(/**/alembic/versions/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/agents/**)",
+      "Edit(/.harness/harness.toml)",
+      "Edit(/.harness/scripts/**)",
+      "Edit(/.specify/memory/constitution.md)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.prod*)",
+      "Read(**/*.pem)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.m2/settings-security.xml)",
+      "Bash(sudo *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git commit --no-verify *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session_context.py\"",
+            "timeout": 60,
+            "statusMessage": "Carregando estado do projeto (harness)..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_bash.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_files.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/post_edit.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre_compact.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop_gate.py\"",
+            "timeout": 240,
+            "statusMessage": "Rodando quality gate rápido (harness)..."
+          }
+        ]
+      }
+    ]
+  }
+}

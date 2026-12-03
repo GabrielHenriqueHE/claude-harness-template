@@ -1,0 +1,25 @@
+# Só do repo template: removido no bootstrap dos projetos derivados.
+name: harness-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: endsWith(github.repository, '/claude-harness-template')
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # release.py compara com a última tag
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest==9.2.0
+      - run: python -m pytest .harness/tests -q
+      - run: python .harness/release.py check

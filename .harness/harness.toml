@@ -1,0 +1,35 @@
+# Configuração do harness neste projeto. Alterar este arquivo pede confirmação (permissions → ask).
+
+[thresholds]
+coverage_line = 80.0     # % mínima de linhas cobertas (gate coverage)
+mutation_score = 70.0    # % mínima de mutantes detectados (gate mutation)
+complexity_max = 10      # complexidade ciclomática máxima por função/método
+
+[gates]
+quick = ["unit", "complexity"]
+full = ["unit", "integration", "e2e", "coverage", "complexity", "architecture"]
+mutation = ["mutation"]
+
+[timeouts]               # segundos por comando
+quick = 180
+default = 900
+mutation = 3600
+
+[speckit]
+enabled = true           # false = projeto sem Spec Kit/SDD (o resto do harness continua valendo)
+
+[stop_gate]
+enabled = true           # roda o gate quick ao encerrar turno com código alterado
+timeout_seconds = 180
+
+[post_edit]
+complexity_feedback = true
+format = false           # true = `ruff format` após editar .py (se ruff estiver disponível)
+
+# Sobrescreva comandos detectados automaticamente (string vazia desativa o gate).
+# Chaves de stack: python, java-maven, java-gradle, node.
+# [commands.python]
+# unit = "uv run pytest -q tests/unit"
+# e2e = ""
+# [commands.java-maven]
+# integration = "./mvnw -B -q verify -Pintegration"
